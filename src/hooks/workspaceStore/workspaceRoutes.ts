@@ -63,7 +63,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   home: 'Home',
   dashboard: 'Species Hub',
   herd: 'Herd',
-  bench: 'Bench Mode',
+  bench: 'Clipboard',
   breeding: 'Breeding Record',
   growth: 'Growth & Survival Lab',
   genetics: 'Genetics Lab',

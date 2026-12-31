@@ -65,7 +65,7 @@ const MOBILE_NAV_CATALOG: readonly MobileNavEntry[] = [
   { id: ROUTES.calendar, label: 'Calendar', Icon: Calendar },
   { id: ROUTES.shows, label: 'Shows', Icon: Trophy },
   { id: ROUTES.growth, label: 'Growth', Icon: TrendingUp },
-  { id: ROUTES.bench, label: 'Bench', Icon: Scale },
+  { id: ROUTES.bench, label: 'Clipboard', Icon: Scale },
   { id: ROUTES.memo, label: 'Memo', Icon: StickyNote },
   { id: ROUTES.genetics, label: 'Genetics', Icon: Dna },
   { id: ROUTES.feed, label: 'Feed', Icon: Package },

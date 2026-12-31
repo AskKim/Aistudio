@@ -25,6 +25,7 @@ import { SpeciesTaskListPrintButton } from '../speciesDashboard/SpeciesTaskListP
 import { NewTaskForm } from '../speciesDashboard/NewTaskForm';
 import { BirthCheckoffTray, TaskQuickCheckoff, WeaningTray } from '../speciesDashboard/TaskCheckoffTray';
 import { TaskRowActions, TaskRowHeader } from '../speciesDashboard/TaskRowChrome';
+import { BackupReminderTaskRow } from '../tasks/BackupReminderTaskRow';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { ActionNotice } from '../ActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
@@ -94,6 +95,7 @@ export function renderTasksBlock(
     onDismissSyncConflict,
     onExportTaskToCalendar,
     onResolveSyncConflict,
+    onOpenImportExportHub,
     openTasksCount,
     quickBirthDateIso,
     setQuickBirthDateIso,
@@ -111,6 +113,7 @@ export function renderTasksBlock(
     settings,
     showNewTaskForm,
     setShowNewTaskForm,
+    snapshot,
     submitTask,
     syncConflicts,
     syncOperations,
@@ -342,14 +345,27 @@ export function renderTasksBlock(
                         />
                       </Suspense>
                     </RouteErrorBoundary>
-                  ) : displayTasks.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)] py-3">
-                      {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
-                        : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
-                    </p>
                   ) : (
-                    <div className="divide-y divide-[var(--workspace-border)]">
+                    <>
+                      {taskFilter === 'open' && snapshot && (
+                        <BackupReminderTaskRow
+                          compact
+                          snapshot={snapshot}
+                          backupStatus={store.backupStatus}
+                          hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+                          recordBackupExport={store.recordBackupExport}
+                          onSnoozeBackupReminder={store.snoozeBackupReminder}
+                          onOpenImportExportHub={onOpenImportExportHub}
+                        />
+                      )}
+                      {displayTasks.length === 0 ? (
+                        <p className="text-sm text-[var(--workspace-muted)] py-3">
+                          {taskFilter === 'open'
+                            ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
+                            : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-[var(--workspace-border)]">
                       {displayTasks.map((baseTask) => {
                         const t = heldDoneTasks[baseTask.id] ?? baseTask;
                         const isOverdue = !t.completed && t.dueDateIso && t.dueDateIso < today;
@@ -687,6 +703,8 @@ export function renderTasksBlock(
                         );
                       })}
                     </div>
+                      )}
+                    </>
                   )}
                   <SaveFailureNotice scope="tasks" />
                 </section>

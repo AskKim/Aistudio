@@ -502,6 +502,13 @@ body:has([data-g]) [aria-label='Settings'] {
   display: none;
 }
 
+@media (max-width: 47.99rem) {
+  body:has([data-g]) #main-content {
+    padding-top: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;

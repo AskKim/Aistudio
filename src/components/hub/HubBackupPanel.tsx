@@ -198,15 +198,15 @@ export function HubBackupPanel({
     aria-labelledby={`${baseId}-backup-heading`}
     className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
   >
-    <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
-      <div className="space-y-1">
+    <div className="flex items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+      <div className="min-w-0 flex-1 space-y-1">
         <div className={`text-[11px] font-mono font-semibold uppercase tracking-wider ${S}`}>
           Section 01 · Redundant Disaster Protection
         </div>
-        <h2 id={`${baseId}-backup-heading`} className="font-display text-sm sm:text-base font-semibold">
+        <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold leading-tight">
           System Backup
         </h2>
-        <p className={HUB_CLASS_4}>
+        <p className={`${HUB_CLASS_4} leading-relaxed`}>
           Download a backup file to keep a safe copy off this device.
         </p>
         <details className="text-xs text-[var(--workspace-muted)] pt-0.5">
@@ -221,7 +221,7 @@ export function HubBackupPanel({
           </ul>
         </details>
       </div>
-      <ShieldCheck className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+      <ShieldCheck className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
     </div>
 
     {showDevPreviewDownloadNote && (

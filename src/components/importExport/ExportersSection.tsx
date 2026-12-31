@@ -109,22 +109,22 @@ export function ExportersSection({
         aria-labelledby={`${baseId}-exporters-heading`}
         className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
       >
-        <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
-          <div className="space-y-1">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+          <div className="min-w-0 flex-1 space-y-1">
             <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
               Section 03 · Open &amp; Extensible Output Registry
             </div>
-            <h2 id={`${baseId}-exporters-heading`} className="font-display text-sm sm:text-base font-semibold">
+            <h2 id={`${baseId}-exporters-heading`} className="font-display text-xl sm:text-2xl font-semibold leading-tight">
               Exporters (Non-Native Formats)
             </h2>
-            <p className={CLASSES.b}>
+            <p className={`${CLASSES.b} leading-relaxed`}>
               Generate the open formats below; each card names the file it writes, and a
               switched-off module leaves this list. A spreadsheet is not a backup: photos and
               archived records travel only in Complete Backup (.ZIP) or the raw .SQLITE backup.
               For a full copy with photos, use Complete Backup (.ZIP) in Backup.
             </p>
           </div>
-          <FileSpreadsheet className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+          <FileSpreadsheet className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
         </div>
 
         {/* Scope Bar */}

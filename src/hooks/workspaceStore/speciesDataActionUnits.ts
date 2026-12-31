@@ -175,7 +175,7 @@ export async function completeGettingStartedAction(
         localSaveNotice(
           choice.mode === 'import'
             ? 'Workspace ready. Choose a file or platform to import your records.'
-            : 'Workspace ready. Register your first animal when you are.'
+            : 'Workspace ready. Add your first animal when you are.'
         )
       );
       return 'saved';

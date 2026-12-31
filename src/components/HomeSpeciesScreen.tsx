@@ -278,6 +278,22 @@ export function HomeSpeciesScreen({
           <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-balance break-words pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
+          {(showOnboarding || snapshot.animals.length === 0) && (
+            <div className="space-y-1">
+              <div className="space-y-0.5">
+                <p className={MUTED_XS}>
+                  The Free Pedigree Project &mdash; Multi-Species Management System
+                </p>
+                <p className={MUTED_XS}>
+                  100% local app ownership — offline-first with zero cloud lock-in.
+                </p>
+              </div>
+              <p className="text-sm text-[var(--workspace-muted)]">
+                Choose a livestock species to open its isolated workspace hub, manage records, or
+                reorder cards to match your daily task route.
+              </p>
+            </div>
+          )}
           {/* Early-testing warning: always on home, daily use included — never gated
               to first run. Plain keeper language, strongly worded. */}
           <div
@@ -294,6 +310,37 @@ export function HomeSpeciesScreen({
           </div>
         </div>
       </section>
+
+      {/*
+        EMPTY-HOME-CTA-1: on an empty herd, place the single-line action directly beneath the
+        early-testing warning so it stays immediately visible above the fold.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2"
+        >
+          <h2 className="font-display text-base sm:text-lg font-semibold leading-tight min-w-0 truncate">
+            Start your herd
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              try {
+                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
+            className="min-h-[44px] px-3.5 sm:px-5 py-2 shrink-0 whitespace-nowrap rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Add your first animal
+          </button>
+        </section>
+      )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
       {snapshot.speciesProfiles.length > 0 && (
@@ -316,7 +363,11 @@ export function HomeSpeciesScreen({
             agendaSpeciesFilter,
             setAgendaSpeciesFilter,
             onOpenSpecies,
-            onToggleTaskCompleted, onExportTasksToCalendar,
+            onToggleTaskCompleted,
+            onExportTasksToCalendar,
+            backupStatus,
+            onSnoozeBackupReminder,
+            onOpenImportExportHub,
           ]} />
       )}
 
@@ -369,35 +420,7 @@ export function HomeSpeciesScreen({
       )}
 
 
-      {/*
-        EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
-        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
-        and summary stay above it and still leave the button on the first screen.
-      */}
-      {snapshot.animals.length === 0 &&
-        snapshot.speciesProfiles.length > 0 &&
-        isAppRouteEnabled('herd') && (
-        <section
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
-        >
-          <h2 className={HEADING}>Start your herd</h2>
-          <button
-            type="button"
-            onClick={() => {
-              const speciesName = snapshot.speciesProfiles[0].name;
-              try {
-                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
-              } catch {
-                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
-              }
-              onOpenSpecies(speciesName, 'herd');
-            }}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
-          >
-            Register your first animal
-          </button>
-        </section>
-      )}
+
 
       {/* Reorderable Species Hub Cards Grid. It sits below the title, intro and summary, start-herd
           card, notices and first-run doors, with Add Species and Import/Export below the cards at
@@ -460,26 +483,7 @@ export function HomeSpeciesScreen({
 
         </div>
       </section>
-      {/* Secondary workspace intro and summary. It sits directly after the title header and
-          pre-alpha notice, above the start-herd card, notices and species cards, so
-          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5 max-w-2xl">
-          {(showOnboarding || snapshot.animals.length === 0) && (<>
-          <div className="space-y-0.5">
-            <p className={MUTED_XS}>
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className={MUTED_XS}>
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p></>)}
-        </div>
-      </section>
+
 
       <section aria-label="Home notices" className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (

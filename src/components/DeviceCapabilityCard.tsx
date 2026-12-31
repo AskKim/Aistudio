@@ -284,7 +284,7 @@ export function DeviceCapabilityCard({
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
       {isHome && !showHomeDetails && (
-        <div className="dc-row flex items-center gap-2 p-3">
+        <div className="dc-row flex items-center gap-2 px-3 py-2 sm:p-3">
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">

@@ -15,6 +15,7 @@ import { buildMultiSpeciesAgenda } from '@askkim/pedigree-calendar/calendarExpor
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
+import { BackupReminderTaskRow } from '../tasks/BackupReminderTaskRow';
 import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './homeClasses';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
@@ -35,6 +36,9 @@ type HomeWeekAheadAgendaProps = readonly [
   onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
   onToggleTaskCompleted: HomeSpeciesScreenProps['onToggleTaskCompleted'] | undefined,
   onExportTasksToCalendar: HomeSpeciesScreenProps['onExportTasksToCalendar'] | undefined,
+  backupStatus?: HomeSpeciesScreenProps['backupStatus'],
+  onSnoozeBackupReminder?: HomeSpeciesScreenProps['onSnoozeBackupReminder'],
+  onOpenImportExportHub?: HomeSpeciesScreenProps['onOpenImportExportHub'],
 ];
 
 export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): React.ReactElement {
@@ -51,8 +55,17 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
     agendaSpeciesFilter,
     setAgendaSpeciesFilter,
     onOpenSpecies,
-    onToggleTaskCompleted, onExportTasksToCalendar,
+    onToggleTaskCompleted,
+    onExportTasksToCalendar,
+    backupStatus,
+    onSnoozeBackupReminder,
+    onOpenImportExportHub,
   ] = v;
+  const resolvedBackupStatus = backupStatus ?? store?.backupStatus ?? null;
+  const backupSnoozed = (snapshot.settings?.backupReminderSnoozedUntilMs ?? 0) > Date.now();
+  const backupReminderDue = Boolean(
+    resolvedBackupStatus?.hasRealData && resolvedBackupStatus.needsReminder && !backupSnoozed
+  );
   const agendaTasks = useMemo(
     () =>
       breedingEnabled
@@ -114,10 +127,12 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 </span>
                 <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
                   {agenda.items.length === 0
-                    ? 'Clear'
-                    : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
+                    ? backupReminderDue
+                      ? 'Backup due'
+                      : 'Clear'
+                    : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming${backupReminderDue ? ' · backup due' : ''}`}
                 </span>
-                {!agendaOpen && agenda.items.length === 0 && (
+                {!agendaOpen && agenda.items.length === 0 && !backupReminderDue && (
                   <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
                     Nothing in the next 7 days. Expand for Next 14 Days.
                   </span>
@@ -220,14 +235,23 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 )}
               </div>
 
-              {agenda.items.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  {agendaHorizonDays === 31
-                    ? 'No tasks or expected births scheduled within the next 31 days. Add a task in Tasks to see it here.'
-                    : `No tasks or expected births scheduled within the next ${agendaHorizonDays} days. Switch to a longer horizon above, or add a task in Tasks.`}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden divide-y divide-[var(--workspace-border)]/70">
+                <BackupReminderTaskRow
+                  snapshot={snapshot}
+                  backupStatus={resolvedBackupStatus}
+                  hydrateSnapshotForExport={store?.hydrateSnapshotForExport}
+                  recordBackupExport={store?.recordBackupExport}
+                  onSnoozeBackupReminder={onSnoozeBackupReminder}
+                  onOpenImportExportHub={onOpenImportExportHub}
+                />
+                {agenda.items.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs text-[var(--workspace-muted)]">
+                    {agendaHorizonDays === 31
+                      ? 'No other tasks or expected births scheduled within the next 31 days. Add a task in Tasks to see it here.'
+                      : `No other tasks or expected births scheduled within the next ${agendaHorizonDays} days. Switch to a longer horizon above, or add a task in Tasks.`}
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-[var(--workspace-border)]/70">
                   {agenda.items.map((item) => {
                     const targetRoute =
                       item.kind === 'birth'
@@ -296,7 +320,8 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     );
                   })}
                 </ul>
-              )}
+                )}
+              </div>
             </div>
           )}
         </section>

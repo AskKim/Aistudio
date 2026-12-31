@@ -99,6 +99,7 @@ export function buildSpeciesDashboardHubBlockDeps(
   extras: {
     onNavigate: SpeciesDashboardStoreProps['onNavigate'];
     onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
+    onOpenImportExportHub?: SpeciesDashboardStoreProps['onOpenImportExportHub'];
   }
 ): SpeciesHubBlockDeps {
   const { onNavigate } = extras;
