@@ -53,6 +53,12 @@ interface ActiveSpeciesSwitcherProps {
   readonly dueCountsBySpecies?: Readonly<Record<string, SpeciesDueSummary>>;
   readonly onSelectSpecies: (speciesName: string) => void;
   readonly onSwitchSpeciesHome: () => void;
+  /** Render even on a route normally excluded from the shell bar (e.g. Memo Pad owning its own scope). */
+  readonly forceShow?: boolean;
+  /** True when the screen is currently showing the shared All Species scope. */
+  readonly isAllSpecies?: boolean;
+  /** Override the label of the final all-species option (defaults to "Home — all species…"). */
+  readonly allSpeciesOptionLabel?: string;
 }
 
 /** The select's last entry: it opens the species hub instead of choosing a species in place. */
@@ -84,6 +90,9 @@ export function ActiveSpeciesSwitcher({
   dueCountsBySpecies,
   onSelectSpecies,
   onSwitchSpeciesHome,
+  forceShow = false,
+  isAllSpecies = false,
+  allSpeciesOptionLabel = 'Home — all species…',
 }: ActiveSpeciesSwitcherProps) {
   const liveDueCounts = useSyncExternalStore(
     subscribeSpeciesDueCounts,
@@ -91,14 +100,16 @@ export function ActiveSpeciesSwitcher({
     getSpeciesDueCounts
   );
 
-  if (!showsSpeciesSwitcher(route)) return null;
+  if (!forceShow && !showsSpeciesSwitcher(route)) return null;
 
   const resolvedDueCounts = dueCountsBySpecies ?? liveDueCounts;
-  const otherSpeciesNote = formatOtherSpeciesAttentionNote(
-    speciesProfiles,
-    activeSpeciesName,
-    resolvedDueCounts
-  );
+  const otherSpeciesNote = isAllSpecies
+    ? ''
+    : formatOtherSpeciesAttentionNote(
+        speciesProfiles,
+        activeSpeciesName,
+        resolvedDueCounts
+      );
 
   return (
     <div
@@ -115,7 +126,7 @@ export function ActiveSpeciesSwitcher({
         </label>
         <select
           id="active-species-switcher"
-          value={activeSpeciesName}
+          value={isAllSpecies ? ALL_SPECIES_OPTION : activeSpeciesName}
           onChange={(e) => {
             // One switcher: the hub is the last choice in this list, not a second control beside it.
             // A phone hides the header "All Species" link, so this option is its way out.
@@ -132,19 +143,21 @@ export function ActiveSpeciesSwitcher({
               {formatSwitcherOptionText(sp.name, lookupSpeciesDueSummary(sp, resolvedDueCounts))}
             </option>
           ))}
-          <option value={ALL_SPECIES_OPTION}>Home — all species…</option>
+          <option value={ALL_SPECIES_OPTION}>{allSpeciesOptionLabel}</option>
         </select>
 
-        <span className="text-xs text-(--workspace-muted) hidden md:inline whitespace-nowrap truncate min-w-0">
-          <span aria-hidden="true">
-            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-            {profile.gestationDays}d gestation
+        {!isAllSpecies && (
+          <span className="text-xs text-(--workspace-muted) hidden md:inline whitespace-nowrap truncate min-w-0">
+            <span aria-hidden="true">
+              {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+              {profile.gestationDays}d gestation
+            </span>
+            <span className="sr-only">
+              {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+              {profile.gestationDays} days gestation
+            </span>
           </span>
-          <span className="sr-only">
-            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-            {profile.gestationDays} days gestation
-          </span>
-        </span>
+        )}
       </div>
 
       {otherSpeciesNote && (

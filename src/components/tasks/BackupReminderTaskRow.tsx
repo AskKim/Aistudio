@@ -36,6 +36,10 @@ export interface BackupReminderTaskRowProps {
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   /** Compact variant for the Species Dashboard hub Tasks block: hides when no reminder is due. */
   compact?: boolean;
+  /** Dense single-line-friendly layout (used in Week Ahead). */
+  dense?: boolean;
+  /** Hide the "Open Backups" button when the parent already gives easy access to backups. */
+  hideOpenBackupsButton?: boolean;
 }
 
 export function BackupReminderTaskRow({
@@ -46,6 +50,8 @@ export function BackupReminderTaskRow({
   onSnoozeBackupReminder,
   onOpenImportExportHub,
   compact = false,
+  dense = false,
+  hideOpenBackupsButton = false,
 }: BackupReminderTaskRowProps) {
   const [backupBusy, setBackupBusy] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
@@ -92,16 +98,95 @@ export function BackupReminderTaskRow({
   };
 
   const title = needsReminder ? 'Save a backup' : 'Workspace backup';
+  const hasLastExport =
+    Boolean(backupStatus?.lastExportLabel) &&
+    backupStatus?.lastExportLabel !== 'No copy saved off this device yet';
   const detailText = needsReminder && backupStatus
     ? `${backupStatus.headline}. One press saves a full .JSON backup with all records and embedded photos on this device.`
-    : backupStatus?.lastExportLabel && backupStatus.lastExportLabel !== 'No copy saved off this device yet'
+    : hasLastExport && backupStatus
       ? `Last backup: ${backupStatus.lastExportLabel}. One press saves a fresh .JSON backup.`
       : 'One press saves a full .JSON backup with all records and embedded photos on this device.';
+  const denseDetail = needsReminder && backupStatus
+    ? backupStatus.headline
+    : hasLastExport && backupStatus
+      ? `Last: ${backupStatus.lastExportLabel}`
+      : 'Saves full .JSON';
 
   const Icon = needsReminder ? ShieldAlert : ShieldCheck;
   const iconTone = needsReminder
     ? 'text-[var(--workspace-terracotta)]'
     : 'text-[var(--workspace-sage)]';
+
+  if (dense) {
+    return (
+      <div
+        role="region"
+        aria-label="Backup reminder task"
+        className={`px-3 py-1.5 space-y-1 ${
+          needsReminder ? 'bg-[var(--workspace-terracotta-tint)]/30' : 'bg-[var(--workspace-canvas)]/40'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <Icon className={`w-4 h-4 shrink-0 ${iconTone}`} aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
+              {title}
+            </span>
+            <span className="text-[11px] text-[var(--workspace-muted)] truncate">
+              · {denseDetail}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={backupBusy}
+              aria-busy={backupBusy}
+              onClick={() => void handleBackupNow()}
+              className="min-h-11 sm:min-h-[30px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            >
+              {backupBusy ? 'Backing Up…' : 'Back Up Now'}
+            </button>
+            {needsReminder && onSnoozeBackupReminder && (
+              <button
+                type="button"
+                onClick={() => void onSnoozeBackupReminder(24)}
+                aria-label="Remind me in 24 hours"
+                className="min-h-11 sm:min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
+              >
+                Remind in 24h
+              </button>
+            )}
+            {!hideOpenBackupsButton && onOpenImportExportHub && (
+              <button
+                type="button"
+                onClick={() => onOpenImportExportHub('backup')}
+                className="min-h-11 sm:min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold whitespace-nowrap"
+              >
+                Open Backups
+              </button>
+            )}
+          </div>
+        </div>
+        {savedMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-xs font-medium text-[var(--workspace-ink)] break-words"
+          >
+            {savedMessage}
+          </p>
+        )}
+        {errorMessage && (
+          <p
+            role="alert"
+            className="text-xs font-medium text-[var(--workspace-terracotta)] break-words"
+          >
+            {errorMessage}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -160,7 +245,7 @@ export function BackupReminderTaskRow({
                 Remind in 24h
               </button>
             )}
-            {onOpenImportExportHub && (
+            {!hideOpenBackupsButton && onOpenImportExportHub && (
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('backup')}

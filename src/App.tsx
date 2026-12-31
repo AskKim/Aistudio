@@ -672,6 +672,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       setShowHerdSpeciesPicker(true);
       return;
     }
+    if (target === ROUTES.memo && route === ROUTES.home) {
+      store.openAllSpeciesMemo();
+      return;
+    }
     setRoute(target);
   };
 

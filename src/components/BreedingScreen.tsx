@@ -36,7 +36,6 @@ import {
   subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
-import { KindlingCsvImportCard } from './breeding/KindlingCsvImportCard';
 import { NestboxPlannerStrip } from './breeding/NestboxPlannerStrip';
 import type { BreedingScreenDeps, BreedingScreenProps } from './breeding/useBreedingBindings';
 
@@ -61,7 +60,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
     animals,
     herdById,
     breedings,
-    onSaveImportedBreedings,
     serviceFeeDirection,
     effectiveWeightUnit,
     settings,
@@ -107,14 +105,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
 
   return (
     <div className="space-y-6">
-      {onSaveImportedBreedings && (
-        <KindlingCsvImportCard
-          animals={animals}
-          breedings={breedings}
-          onSave={onSaveImportedBreedings}
-          onOpenRecoveryBackups={props.onOpenRecoveryBackups}
-        />
-      )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <PairingLoggerSection
         animals={animals}

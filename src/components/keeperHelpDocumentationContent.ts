@@ -203,7 +203,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'For the animal on the form, the `Weight` block shows `Current: <weight>`. Type the new weight, or press `Same Wt` to copy the current weight. When the number is readable, a line shows `Will save: <weight> (<n> g)`.',
       '',
-      'Press `Save & Next Cage` (when cages are in use), `Save & Next Animal`, or `Save Entry`. The save adds a `Weight Check` entry named `Bench Weight Check` and sets the current weight. The app says `Saved <name>. Next: <name>.`, `Saved <name>. Queue finished.` or `Saved <name>.`',
+      'Press `Save & Next Cage` (when cages are in use), `Save & Next Animal`, or `Save Entry`. The save adds a `Weight Check` entry named `Clipboard Weight Check` and sets the current weight. The app says `Saved <name>. Next: <name>.`, `Saved <name>. Queue finished.` or `Saved <name>.`',
     ].join('\n'),
   }),
   Object.freeze({

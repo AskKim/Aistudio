@@ -138,10 +138,10 @@ export function renderTasksBlock(
               return (
                 <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <HubCardHeader
+                    reorderControls={renderReorderControls()}
                     actions={
                       <div className="w-full flex flex-col gap-1.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {renderReorderControls()}
                           {taskViewMode === 'list' && (
                             <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                               <button

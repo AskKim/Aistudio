@@ -8,7 +8,7 @@
  */
 import { Check, BookOpen, Eye, Pencil, Save } from 'lucide-react';
 import { lazy, Suspense } from 'react';
-import { BackControl } from './BackControl';
+import { ActiveSpeciesSwitcher } from './ActiveSpeciesSwitcher';
 import { SpeciesMemoEditor } from './speciesMemo/SpeciesMemoEditor';
 import { CLASSES, type SpeciesMemoScreenFields } from './speciesMemo/shared';
 import { useSpeciesMemoScreen } from './speciesMemo/useSpeciesMemoScreen';
@@ -20,16 +20,27 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
   const [speciesProfile, isAllSpecies, targetName, scopeOptions, draft, viewMode, setViewMode, runListOpen, setRunListOpen, pinToDashboard, saveError, hasUnsavedChanges, flushSaveNow] = state;
   return (
     <div className="space-y-4">
-      {/* Page Header & Back Link */}
+      <ActiveSpeciesSwitcher
+        route="memo"
+        forceShow
+        isAllSpecies={isAllSpecies}
+        allSpeciesOptionLabel="All Species"
+        activeSpeciesName={speciesProfile.name}
+        speciesProfiles={scopeOptions}
+        profile={speciesProfile}
+        onSelectSpecies={(name) => {
+          void flushSaveNow(true);
+          props.onSelectMemoScope?.(name);
+        }}
+        onSwitchSpeciesHome={() => {
+          void flushSaveNow(true);
+          props.onSelectMemoScope?.('all');
+        }}
+      />
+      {/* Page Header */}
       <section className={`${CLASSES.b} ${CLASSES.a} rounded-2xl p-3 sm:p-4 space-y-2.5`}>
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="space-y-0.5 min-w-0">
-            <BackControl
-              place={isAllSpecies ? 'All Species' : `${speciesProfile.name} Hub`}
-              onBack={() => {
-                void flushSaveNow(true); props.onBackToHub();
-              }}
-            />
             <h1
               id="page-title"
               className="font-display text-xl sm:text-2xl font-semibold tracking-tight"
@@ -43,30 +54,6 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-            <div className={CLASSES.o}>
-              <label
-                htmlFor="memo-pad-scope"
-                className="sr-only sm:not-sr-only sm:text-xs sm:text-[var(--workspace-muted)]"
-              >
-                Memo pad:
-              </label>
-              <select
-                id="memo-pad-scope"
-                aria-label="Memo pad scope"
-                value={isAllSpecies ? CLASSES.r : speciesProfile.name}
-                onChange={(e) => {
-                  const value = e.target.value; props.onSelectMemoScope?.(value === CLASSES.r ? 'all' : value);
-                }}
-                className={`min-h-8 min-w-0 px-2.5 py-1 rounded-lg ${CLASSES.c} ${CLASSES.a} text-xs font-semibold`}
-              >
-                {scopeOptions.map((sp) => (
-                  <option key={sp.id} value={sp.name}>
-                    {sp.name}
-                  </option>
-                ))}
-                <option value={CLASSES.r}>All Species</option>
-              </select>
-            </div>
             <div
               role="group"
               aria-label="Memo view mode"
