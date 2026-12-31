@@ -361,7 +361,12 @@ function devLucideDirectImportPlugin(): Plugin {
     apply: 'serve',
     enforce: 'pre',
     async transform(code, id) {
-      if (id.includes('node_modules') || !code.includes('lucide-react')) {
+      const isWorkspacePlugin =
+        id.includes('node_modules/@askkim/') ||
+        id.includes('node_modules\\@askkim\\') ||
+        id.includes('node_modules/@pedigree/lean-internals/') ||
+        id.includes('node_modules\\@pedigree\\lean-internals\\');
+      if ((id.includes('node_modules') && !isWorkspacePlugin) || !code.includes('lucide-react')) {
         return null;
       }
       if (!/\.(?:[cm]?tsx?|[cm]?jsx?)(?:\?.*)?$/.test(id)) {

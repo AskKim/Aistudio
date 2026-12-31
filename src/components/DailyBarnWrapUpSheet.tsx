@@ -12,17 +12,42 @@
  * Escape closes the dialog and focus returns to the opener button.
  */
 import { useId, useMemo, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { saveBackupNowAction } from '../app/backupNowAction';
 import {
   buildDailyBarnWrapUp,
+  MAX_ITEMS_PER_GROUP,
   type DailyBarnWrapUpGroup,
 } from '../domain/dailyBarnWrapUp';
 import type { SpeciesDashboardState } from './speciesDashboard/useSpeciesDashboardState';
+import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 
 export interface DailyBarnWrapUpSheetProps {
   state: SpeciesDashboardState;
   onClose: () => void;
+  onNavigate?: (route: WorkspaceRoute) => void;
+}
+
+const YMD_PREFIX = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function utcDayKey(value: string | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const match = YMD_PREFIX.exec(value.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${match[1]}-${match[2]}-${match[3]}`;
 }
 
 function WrapUpGroupBlock({
@@ -61,8 +86,9 @@ function WrapUpGroupBlock({
 export default function DailyBarnWrapUpSheet({
   state,
   onClose,
+  onNavigate,
 }: DailyBarnWrapUpSheetProps) {
-  const { today: todayIso, activeData, snapshot: liveSnapshot, store } = state;
+  const { today: todayIso, activeData, snapshot: liveSnapshot, store, visibleBlockIds } = state;
   const { animals, tasks, breedings, careLogs } = activeData;
   const titleId = useId();
   const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: true, onClose });
@@ -83,6 +109,38 @@ export default function DailyBarnWrapUpSheet({
     [todayIso, animals, tasks, breedings, careLogs]
   );
 
+  const slippedTasks = useMemo(() => {
+    const todayKey = utcDayKey(todayIso);
+    if (!todayKey) return [];
+    const items: Array<{ id: string; title: string }> = [];
+    for (const task of tasks) {
+      if (task.completed) continue;
+      const dueKey = utcDayKey(task.dueDateIso);
+      if (!dueKey || dueKey >= todayKey) continue;
+      items.push({
+        id: task.id,
+        title: (task.title || 'Open task').trim(),
+      });
+      if (items.length >= MAX_ITEMS_PER_GROUP) break;
+    }
+    return items;
+  }, [tasks, todayIso]);
+
+  const handleOpenSlippedTask = (taskId: string) => {
+    store.setHighlightedTaskId(taskId);
+    onClose();
+    if (!visibleBlockIds.includes('tasks') && onNavigate) {
+      onNavigate('tasks');
+      return;
+    }
+    requestAnimationFrame(() => {
+      document.getElementById(`pedigree-task-${taskId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    });
+  };
+
   const handleBackupNow = async () => {
     if (backupBusy) return;
     setBackupBusy(true);
@@ -94,7 +152,7 @@ export default function DailyBarnWrapUpSheet({
         hydrateSnapshotForExport: () => store.hydrateSnapshotForExport(liveSnapshot),
       });
       setBackupStatus(
-        `Saved ${result.filename} (${result.animals} animal${result.animals === 1 ? '' : 's'}).`
+        `Saved full .JSON backup ${result.filename} (${result.animals} animal${result.animals === 1 ? '' : 's'}, ${result.photos} photo${result.photos === 1 ? '' : 's'}).`
       );
     } catch (error) {
       // The failure is shown to the keeper in this sheet's error line.
@@ -172,18 +230,49 @@ export default function DailyBarnWrapUpSheet({
           </div>
         )}
 
-        <WrapUpGroupBlock
-          label="Slipped to tomorrow"
-          group={wrapUp.slippedToTomorrow}
-          emptyText="Nothing slipped to tomorrow."
-        />
+        <section className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+          <h3 className="text-sm font-semibold text-[var(--workspace-ink)] flex items-center justify-between gap-2">
+            <span>Slipped to tomorrow</span>
+            <span className="text-xs text-[var(--workspace-muted)]">
+              {wrapUp.slippedToTomorrow.count}
+            </span>
+          </h3>
+          {slippedTasks.length === 0 ? (
+            <p className="text-xs text-[var(--workspace-muted)]">Nothing slipped to tomorrow.</p>
+          ) : (
+            <>
+              <ul className="space-y-1.5">
+                {slippedTasks.map((task) => (
+                  <li key={task.id}>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenSlippedTask(task.id)}
+                      className="w-full min-h-11 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-left text-xs font-medium text-[var(--workspace-ink)] flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                    >
+                      <span className="min-w-0 break-words">{task.title}</span>
+                      <ChevronRight
+                        className="w-4 h-4 text-[var(--workspace-muted)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {wrapUp.slippedToTomorrow.moreCount > 0 && (
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  +{wrapUp.slippedToTomorrow.moreCount} more
+                </p>
+              )}
+            </>
+          )}
+        </section>
 
         <section className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">Save a backup</h3>
               <p className="text-xs text-[var(--workspace-muted)]">
-                One press saves a full backup file on this device.
+                One press saves a full workspace backup (.JSON) with all records and embedded photos on this device. For a .ZIP archive with separate photo files and CSVs, use Import / Export.
               </p>
             </div>
             <button

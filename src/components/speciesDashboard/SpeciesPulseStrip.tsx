@@ -36,12 +36,11 @@ import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceSto
 import type { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
 import type { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 
-const SHARED_CLASS_1 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
-const SHARED_CLASS_2 = 'text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
-const SHARED_CLASS_3 = 'text-xs text-[var(--workspace-muted)] break-words leading-snug';
-const SHARED_CLASS_4 = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
+const SHARED_CELL_CLASS =
+  'grow shrink-0 min-h-11 px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] transition-colors';
+const SHARED_LABEL_CLASS = 'text-[11px] text-[var(--workspace-muted)] whitespace-nowrap';
+const SHARED_VALUE_CLASS = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
 const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
-const SHARED_CLASS_6 = 'font-mono text-xs font-semibold tabular-nums';
 
 const SPECIES_PULSE_ACTION_CLASS =
   'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
@@ -110,17 +109,17 @@ export function SpeciesPulseStrip({
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-stretch gap-2">
           <div className="flex-1 min-w-0 lg:min-w-[20rem] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-1">
+            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
               {isAppRouteEnabled('herd') && (
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
-                className={SHARED_CLASS_2}
+                className={SHARED_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>
+                <span className={SHARED_LABEL_CLASS}>
                   {speciesProfile.name} Herd
                 </span>
-                <span className={SHARED_CLASS_4}>
+                <span className={SHARED_VALUE_CLASS}>
                   {animals.length} ({activeHerdCount} active)
                 </span>
               </button>
@@ -130,12 +129,12 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('breeding')}
-                className={SHARED_CLASS_2}
+                className={SHARED_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>
+                <span className={SHARED_LABEL_CLASS}>
                   {speciesProfile.birthEventLabel}s
                 </span>
-                <span className={SHARED_CLASS_4}>
+                <span className={SHARED_VALUE_CLASS}>
                   {activeGestations.length} active
                 </span>
               </button>
@@ -145,10 +144,10 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('tasks')}
-                className={SHARED_CLASS_1}
+                className={SHARED_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>Open Tasks</span>
-                <span className={SHARED_CLASS_6}>
+                <span className={SHARED_LABEL_CLASS}>Open Tasks</span>
+                <span className={SHARED_VALUE_CLASS}>
                   {openTasksCount}
                 </span>
               </button>
@@ -158,12 +157,12 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('shows')}
-                className={SHARED_CLASS_1}
+                className={SHARED_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>
+                <span className={SHARED_LABEL_CLASS}>
                   {cagesEnabled ? 'Cages / Shows' : 'Shows'}
                 </span>
-                <span className={SHARED_CLASS_6}>
+                <span className={SHARED_VALUE_CLASS}>
                   {cagesEnabled ? `${cages.length} / ${upcomingShows.length}` : upcomingShows.length}
                 </span>
               </button>

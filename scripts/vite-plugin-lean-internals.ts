@@ -17,12 +17,71 @@
  * - Query/hash suffixes (`?raw`, `?worker`, etc.) are preserved verbatim.
  */
 
-import { existsSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 
 const INTERNALS_PKG_REL = path.join('node_modules', '@pedigree', 'lean-internals');
+const INTERNALS_TGZ_NAME = '.ai-studio-internals.tgz';
+const INTERNALS_STAMP_NAME = '.tgz-sha256';
 const RESOLVE_EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.json'];
+
+/**
+ * Ensures `node_modules/@pedigree/lean-internals` matches `.ai-studio-internals.tgz` when the
+ * lean archive is present, because `npm` / snapshot caches may keep a stale unpack of the same
+ * `0.0.0-lean` version.
+ */
+function ensureFreshInternals(resolvedRoot: string, internalsRoot: string): void {
+  const tgzPath = path.join(resolvedRoot, INTERNALS_TGZ_NAME);
+  if (!existsSync(tgzPath)) return;
+
+  const stampPath = path.join(internalsRoot, INTERNALS_STAMP_NAME);
+  const srcDir = path.join(internalsRoot, 'src');
+  const expectedHash = createHash('sha256').update(readFileSync(tgzPath)).digest('hex');
+
+  if (existsSync(srcDir) && existsSync(stampPath)) {
+    try {
+      if (readFileSync(stampPath, 'utf8').trim() === expectedHash) {
+        return;
+      }
+    } catch {
+      // Proceed to refresh if the stamp cannot be read.
+    }
+  }
+
+  const stagingDir = `${internalsRoot}.tmp-${process.pid}`;
+  const backupDir = `${internalsRoot}.bak-${process.pid}`;
+  try {
+    rmSync(stagingDir, { recursive: true, force: true });
+    mkdirSync(stagingDir, { recursive: true });
+    execFileSync('tar', ['-xzf', tgzPath, '--strip-components=1', '-C', stagingDir], {
+      stdio: 'ignore',
+    });
+    writeFileSync(path.join(stagingDir, INTERNALS_STAMP_NAME), `${expectedHash}\n`, 'utf8');
+    rmSync(backupDir, { recursive: true, force: true });
+    const hadExisting = existsSync(internalsRoot);
+    if (hadExisting) {
+      renameSync(internalsRoot, backupDir);
+    }
+    renameSync(stagingDir, internalsRoot);
+    if (hadExisting) {
+      rmSync(backupDir, { recursive: true, force: true });
+    }
+  } catch (err) {
+    rmSync(stagingDir, { recursive: true, force: true });
+    console.warn(`[pedigree:lean-internals] Failed to refresh ${INTERNALS_TGZ_NAME}:`, err);
+  }
+}
 
 function tryResolveFile(basePath: string): string | null {
   for (const ext of RESOLVE_EXTENSIONS) {
@@ -66,6 +125,7 @@ export function leanInternalsPlugin(rootDir?: string): Plugin {
     configResolved(config) {
       resolvedRoot = path.resolve(rootDir ?? config.root);
       internalsRoot = path.resolve(resolvedRoot, INTERNALS_PKG_REL);
+      ensureFreshInternals(resolvedRoot, internalsRoot);
       active = existsSync(path.join(internalsRoot, 'src'));
     },
     resolveId(source, importer) {

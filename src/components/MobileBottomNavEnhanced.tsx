@@ -10,7 +10,6 @@
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  ArrowDownUp,
   BookOpen,
   Calendar,
   CalendarCheck,
@@ -20,13 +19,12 @@ import {
   GitFork,
   Home,
   ListChecks,
-  ListFilter,
   Menu,
   Package,
+  PawPrint,
   RotateCcw,
   Scale,
   Search,
-  Settings,
   SlidersHorizontal,
   Sparkles,
   StickyNote,
@@ -57,9 +55,9 @@ interface MobileNavEntry {
 }
 
 const MOBILE_NAV_CATALOG: readonly MobileNavEntry[] = [
-  { id: ROUTES.home, label: 'All Species', Icon: Home },
+  { id: ROUTES.home, label: 'Home', Icon: Home },
   { id: ROUTES.dashboard, label: 'Dashboard', Icon: CalendarCheck },
-  { id: ROUTES.herd, label: 'Herd', Icon: ListFilter },
+  { id: ROUTES.herd, label: 'Herd', Icon: PawPrint },
   { id: ROUTES.breeding, label: 'Breeding', Icon: Sparkles },
   { id: ROUTES.pedigree, label: 'Pedigree', Icon: GitFork },
   { id: ROUTES.reports, label: 'Reports', Icon: FileBarChart2 },
@@ -74,8 +72,6 @@ const MOBILE_NAV_CATALOG: readonly MobileNavEntry[] = [
   { id: ROUTES.economics, label: 'Economics', Icon: DollarSign },
   { id: ROUTES.crm, label: 'CRM', Icon: Users },
   { id: ROUTES.journal, label: 'Journal', Icon: BookOpen },
-  { id: ROUTES.importExport, label: 'Import', Icon: ArrowDownUp },
-  { id: ROUTES.settings, label: 'Settings', Icon: Settings },
 ];
 
 export function MobileBottomNavEnhanced({

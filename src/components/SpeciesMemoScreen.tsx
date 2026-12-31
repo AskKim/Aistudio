@@ -21,9 +21,9 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
   return (
     <div className="space-y-4">
       {/* Page Header & Back Link */}
-      <section className={`${CLASSES.b} ${CLASSES.a} rounded-2xl p-4 sm:p-5 space-y-3`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0">
+      <section className={`${CLASSES.b} ${CLASSES.a} rounded-2xl p-3 sm:p-4 space-y-2.5`}>
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="space-y-0.5 min-w-0">
             <BackControl
               place={isAllSpecies ? 'All Species' : `${speciesProfile.name} Hub`}
               onBack={() => {
@@ -32,21 +32,21 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
             />
             <h1
               id="page-title"
-              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
+              className="font-display text-xl sm:text-2xl font-semibold tracking-tight"
             >
               Memo Pad
             </h1>
             <p className={CLASSES.k}>
               {isAllSpecies
-                ? 'Permanent local scratch pad shared across every species on this device. Saved automatically on this device.'
-                : `Permanent local scratch pad for ${speciesProfile.name.toLowerCase()} notes, feed ratios, show reminders, and quick checklists. Saved automatically on this device.`}
+                ? 'Shared local scratch pad across every species. Auto-saved on this device.'
+                : `Local scratch pad for ${speciesProfile.name.toLowerCase()} notes. Auto-saved on this device.`}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <div className="flex flex-wrap items-center gap-1.5 max-w-full">
             <div className={CLASSES.o}>
               <label
                 htmlFor="memo-pad-scope"
-                className={CLASSES.k}
+                className="sr-only sm:not-sr-only sm:text-xs sm:text-[var(--workspace-muted)]"
               >
                 Memo pad:
               </label>
@@ -57,7 +57,7 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
                 onChange={(e) => {
                   const value = e.target.value; props.onSelectMemoScope?.(value === CLASSES.r ? 'all' : value);
                 }}
-                className={`min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg ${CLASSES.c} ${CLASSES.a} text-xs font-semibold`}
+                className={`min-h-8 min-w-0 px-2.5 py-1 rounded-lg ${CLASSES.c} ${CLASSES.a} text-xs font-semibold`}
               >
                 {scopeOptions.map((sp) => (
                   <option key={sp.id} value={sp.name}>
@@ -70,13 +70,13 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
             <div
               role="group"
               aria-label="Memo view mode"
-              className={`${CLASSES.o} p-0.5 rounded-xl ${CLASSES.c} ${CLASSES.a}`}
+              className={`${CLASSES.o} p-0.5 rounded-lg ${CLASSES.c} ${CLASSES.a}`}
             >
               <button
                 type="button"
                 aria-pressed={viewMode === 'edit'}
                 onClick={() => setViewMode('edit')}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                className={`min-h-7 px-2.5 py-0.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors ${
                   viewMode === 'edit'
                     ? CLASSES.i
                     : CLASSES.j
@@ -89,20 +89,20 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
                 type="button"
                 aria-pressed={viewMode === 'preview'}
                 onClick={() => setViewMode('preview')}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                className={`min-h-7 px-2.5 py-0.5 rounded-md text-xs font-semibold inline-flex items-center gap-1 transition-colors ${
                   viewMode === 'preview'
                     ? CLASSES.i
                     : CLASSES.j
                 }`}
               >
                 <Eye className={CLASSES.l} aria-hidden="true" />
-                Formatted View
+                Formatted
               </button>
             </div>
             <button
               type="button"
               onClick={() => void flushSaveNow(false)}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-8 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
             >
               {hasUnsavedChanges ? (
                 <>
@@ -122,10 +122,10 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
                 onClick={() => {
                   void flushSaveNow(true); props.onOpenJournal!();
                 }}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl ${CLASSES.a} ${CLASSES.c} ${CLASSES.d} text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap`}
+                className={`min-h-8 px-2.5 py-1 rounded-lg ${CLASSES.a} ${CLASSES.c} ${CLASSES.d} text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                Personal Journal
+                Journal
               </button>
             )}
           </div>

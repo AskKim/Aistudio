@@ -11,12 +11,19 @@
  * summary code to the install bundle. Opening the sheet only reads the data already on the dashboard.
  */
 import { lazy, Suspense, useState } from 'react';
+import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
 import type { SpeciesDashboardState } from './useSpeciesDashboardState';
 import { QUIET_BUTTON_CLASS } from './dashboardClasses';
 
 const WrapUpSheet = lazy(() => import('../DailyBarnWrapUpSheet'));
 
-export function TodaysWrapUpLauncher({ state }: { state: SpeciesDashboardState }) {
+export function TodaysWrapUpLauncher({
+  state,
+  onNavigate,
+}: {
+  state: SpeciesDashboardState;
+  onNavigate?: (route: WorkspaceRoute) => void;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -30,7 +37,11 @@ export function TodaysWrapUpLauncher({ state }: { state: SpeciesDashboardState }
       </button>
       {open && (
         <Suspense fallback={null}>
-          <WrapUpSheet state={state} onClose={() => setOpen(false)} />
+          <WrapUpSheet
+            state={state}
+            onClose={() => setOpen(false)}
+            onNavigate={onNavigate}
+          />
         </Suspense>
       )}
     </>

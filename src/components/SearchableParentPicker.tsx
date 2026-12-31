@@ -414,12 +414,12 @@ export function SearchableParentPicker({
                 {selectedAnimal.tattoo ? ` (${selectedAnimal.tattoo})` : ''}
               </span>
               {isAnimalArchived(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] shrink-0">
+                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] shrink-0">
                   Archived
                 </span>
               )}
               {doesAnimalNeedAttention(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] shrink-0">
+                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] shrink-0">
                   Needs Attention
                 </span>
               )}
@@ -483,7 +483,7 @@ export function SearchableParentPicker({
                   key={`group-${idx}`}
                   id={optionId}
                   role="presentation"
-                  className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)]"
+                  className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)]"
                 >
                   {item.label}
                 </div>
@@ -552,17 +552,17 @@ export function SearchableParentPicker({
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">
                   {sampleManagedIds.has(cand.id) && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
                       Sample
                     </span>
                   )}
                   {archived && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                       Archived
                     </span>
                   )}
                   {needsAttn && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
                       Needs Attention
                     </span>
                   )}

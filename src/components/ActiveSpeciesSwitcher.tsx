@@ -102,12 +102,15 @@ export function ActiveSpeciesSwitcher({
 
   return (
     <div
-      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3 ass${
+      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-3 sm:px-4 py-0 sm:py-2.5 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 min-w-0 ass${
         route === 'herd' ? ' max-sm:-mt-[18px] max-sm:py-0.5' : ''
       }`}
     >
-      <div className="flex flex-nowrap items-center gap-3 min-w-0">
-        <label htmlFor="active-species-switcher" className="text-xs text-(--workspace-muted)">
+      <div className="flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0 flex-1">
+        <label
+          htmlFor="active-species-switcher"
+          className="text-xs text-(--workspace-muted) shrink-0 whitespace-nowrap"
+        >
           Species:
         </label>
         <select
@@ -122,17 +125,17 @@ export function ActiveSpeciesSwitcher({
             }
             onSelectSpecies(e.target.value);
           }}
-          className="min-h-11 min-w-0 px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold"
+          className="min-h-11 min-w-0 max-w-full flex-1 sm:flex-none sm:max-w-[20rem] px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold truncate"
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
               {formatSwitcherOptionText(sp.name, lookupSpeciesDueSummary(sp, resolvedDueCounts))}
             </option>
           ))}
-          <option value={ALL_SPECIES_OPTION}>All Species — choose another…</option>
+          <option value={ALL_SPECIES_OPTION}>Home — all species…</option>
         </select>
 
-        <span className="text-xs text-(--workspace-muted) hidden md:inline">
+        <span className="text-xs text-(--workspace-muted) hidden md:inline whitespace-nowrap truncate min-w-0">
           <span aria-hidden="true">
             {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
             {profile.gestationDays}d gestation
@@ -148,7 +151,8 @@ export function ActiveSpeciesSwitcher({
         <p
           role="status"
           aria-live="polite"
-          className="text-xs text-(--workspace-ink) min-w-0 max-w-full sm:whitespace-nowrap tabular-nums"
+          title={otherSpeciesNote}
+          className="text-xs text-(--workspace-ink) min-w-0 max-w-[42%] sm:max-w-none shrink whitespace-nowrap truncate tabular-nums"
         >
           {otherSpeciesNote}
         </p>

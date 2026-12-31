@@ -53,7 +53,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   desc: string;
   route?: string;
 }> = [
-  { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: 'home' },
+  { key: 'H', label: 'Home', desc: 'View workspace summary & species hub list', route: 'home' },
   { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: 'dashboard' },
   { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: 'herd' },
   { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: 'bench' },

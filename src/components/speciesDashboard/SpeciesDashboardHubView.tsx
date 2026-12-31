@@ -11,13 +11,12 @@
  */
 
 import { Sparkles } from 'lucide-react';
-import { type ComponentProps, type ReactNode, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
-import { buildTidyGroups, countTotalTidyItems } from '../../domain/dataHealthFixers';
+import type { HealthReport } from '../../domain/dataHealthCheck';
 import {
   collectSampleManagedAnimalIds,
   EDIT_PAIRING_SESSION_KEY,
@@ -30,7 +29,6 @@ import { DashboardLayoutPresetsBar } from './DashboardLayoutPresetsBar';
 import { FirstRunBackupCard } from './FirstRunBackupCard';
 import { PinnedMemoCard } from './PinnedMemoCard';
 import { QuickActionThumbBar } from './QuickActionThumbBar';
-import { QuickSnapPhotoButton } from './QuickSnapPhotoButton';
 import { SampleHerdTourCard } from './SampleHerdTourCard';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
 import { WithdrawalPoster } from '../WithdrawalPoster';
@@ -180,22 +178,67 @@ export function SpeciesDashboardHubView({
     showAllDashboardBlocks,
   } = state;
 
-  const healthReport = useMemo(
-    () => analyzeWorkspaceDataHealth(snapshot),
-    [
-      snapshot.animals,
-      snapshot.breedings,
-      snapshot.careLogs,
-      snapshot.animalPhotos,
-      snapshot.speciesProfiles,
-      snapshot.settings,
-      snapshot.woolHarvests,
-    ]
-  );
-  const tidyCount = useMemo(
-    () => countTotalTidyItems(buildTidyGroups(healthReport, speciesProfile.name, snapshot)),
-    [healthReport, speciesProfile.name, snapshot.animals, snapshot.speciesProfiles]
-  );
+  const [healthScan, setHealthScan] = useState<{
+    report: HealthReport | null;
+    tidyCount: number;
+  }>({ report: null, tidyCount: 0 });
+  const healthReport = healthScan.report;
+  const tidyCount = healthScan.tidyCount;
+
+  useEffect(() => {
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const runScan = () => {
+      void Promise.all([
+        import('../../domain/dataHealthCheck'),
+        import('../../domain/dataHealthFixers'),
+      ])
+        .then(([checkMod, fixersMod]) => {
+          if (cancelled) return;
+          const report = checkMod.analyzeWorkspaceDataHealth(snapshot);
+          const count = fixersMod.countTotalTidyItems(
+            fixersMod.buildTidyGroups(report, speciesProfile.name, snapshot)
+          );
+          if (!cancelled) {
+            setHealthScan({ report, tidyCount: count });
+          }
+        })
+        .catch(() => {
+          // Optional tidy check banner; never block the dashboard if deferred loading fails.
+        });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(runScan, { timeout: 1200 });
+    } else {
+      timerId = setTimeout(runScan, 0);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) {
+        clearTimeout(timerId);
+      }
+    };
+  }, [
+    speciesProfile.name,
+    snapshot.animals,
+    snapshot.breedings,
+    snapshot.careLogs,
+    snapshot.animalPhotos,
+    snapshot.speciesProfiles,
+    snapshot.settings,
+    snapshot.woolHarvests,
+  ]);
 
   const isActiveSpeciesSampleMode = useMemo(() => {
     const managed = collectSampleManagedAnimalIds(snapshot.animals ?? animals);
@@ -220,15 +263,6 @@ export function SpeciesDashboardHubView({
       <PinnedMemoCard
         speciesProfile={speciesProfile}
         onOpenMemo={() => onNavigate('memo')}
-      />
-
-      <QuickSnapPhotoButton
-        animals={animals}
-        recentAnimalId={state.store.selectedAnimalId}
-        optimizationPresetId={settings.imageOptimizationPreset}
-        onSavePhoto={async (animal, payload) => {
-          await state.store.addOptimizedAnimalPhotos(animal, [payload]);
-        }}
       />
 
       <QuickActionThumbBar onNavigate={onNavigate} />
@@ -293,7 +327,7 @@ export function SpeciesDashboardHubView({
         </div>
       )}
 
-      {tidyOpen && (
+      {tidyOpen && healthReport && (
         <HerdTidyWizardModal
           report={healthReport}
           activeSpecies={speciesProfile.name}

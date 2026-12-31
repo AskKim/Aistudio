@@ -10,7 +10,7 @@
  */
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import { Loader2, Pencil, RefreshCw } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { HubCardHeader } from '../HubCardHeader';
 import {
   formatReadableDate,
@@ -104,7 +104,7 @@ export function SpeciesBreedingsBlock({
                 <button
                   type="button"
                   onClick={() => onEditBreeding(b.id)}
-                  aria-label={`Edit pairing ${pairingLabel} in the pairing logger`}
+                  aria-label={`View pairing ${pairingLabel} in the breeding ledger`}
                   className="block w-full text-left rounded-lg px-2 py-1 hover:bg-[var(--workspace-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
                 >
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -136,17 +136,8 @@ export function SpeciesBreedingsBlock({
                       : ''}
                   </div>
                 </button>
-                <div className={ROW_BETWEEN_CLASS}>
-                  <button
-                    type="button"
-                    onClick={() => onEditBreeding(b.id)}
-                    aria-label={`Edit pairing ${pairingLabel}`}
-                    className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <Pencil className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                    Edit
-                  </button>
-                  {staleCount > 0 && (
+                {staleCount > 0 && (
+                  <div className={ROW_BETWEEN_CLASS}>
                     <button
                       type="button"
                       disabled={isRecalculating(b.id)}
@@ -160,8 +151,8 @@ export function SpeciesBreedingsBlock({
                       )}
                       Shift {staleCount} Post-Birth Task{staleCount === 1 ? '' : 's'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             );
           })}

@@ -33,7 +33,7 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
           Getting Started · Step {step} of 3
         </p>
-        <h1 id="page-title" data-getting-started-heading ref={isStepOne ? headingRef : undefined} tabIndex={isStepOne ? -1 : undefined} className={ isStepOne ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
+        <h1 id="page-title" data-getting-started-heading ref={isStepOne ? headingRef : undefined} tabIndex={isStepOne ? -1 : undefined} className={ isStepOne ? 'font-display text-xl sm:text-2xl font-semibold' : 'sr-only' } >
           Welcome to The Free Pedigree Project
         </h1>
         {isStepOne && (

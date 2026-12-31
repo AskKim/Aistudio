@@ -228,12 +228,18 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
-                  {agenda.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
+                  {agenda.items.map((item) => {
+                    const targetRoute =
+                      item.kind === 'birth'
+                        ? 'breeding'
+                        : dashboardEnabled
+                          ? 'dashboard'
+                          : 'tasks';
+                    return (
+                      <li
+                        key={item.id}
+                        className="px-2 py-1.5 flex items-start gap-1 text-xs"
+                      >
                         {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
                           <button
                             type="button"
@@ -242,15 +248,27 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                             }}
                             aria-label={`Complete task ${item.title}`}
                             title="Mark task completed"
-                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
-                          />
+                            className="min-h-11 min-w-11 -ml-1 flex items-center justify-center shrink-0 rounded-lg hover:bg-[var(--workspace-subtle)]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="w-5 h-5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] block"
+                            />
+                          </button>
                         ) : (
-                          <Baby
-                            className={ICON_SAGE}
-                            aria-hidden="true"
-                          />
+                          <span className="min-h-11 min-w-11 -ml-1 flex items-center justify-center shrink-0">
+                            <Baby
+                              className={ICON_SAGE}
+                              aria-hidden="true"
+                            />
+                          </span>
                         )}
-                        <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(item.species, targetRoute)}
+                          aria-label={`Open ${item.species}: ${item.title}`}
+                          className="flex-1 min-w-0 py-1.5 pr-1 text-left rounded-lg hover:bg-[var(--workspace-subtle)]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)]"
+                        >
                           <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
                             {item.title}
                           </div>
@@ -273,27 +291,10 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                             </span>
                             {' '}&middot; {item.subtitle}
                           </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenSpecies(
-                            item.species,
-                            item.kind === 'birth'
-                              ? 'breeding'
-                              : dashboardEnabled
-                                ? 'dashboard'
-                                : 'tasks'
-                          )
-                        }
-                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
-                      >
-                        Open {item.species}
-                      </button>
-                    </li>
-                  ))}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

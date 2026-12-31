@@ -76,7 +76,7 @@ export function SpeciesDashboardScreen({
   if (state.hubIsEmpty) {
     return (
       <div className="space-y-6">
-        <TodaysWrapUpLauncher state={state} />
+        <TodaysWrapUpLauncher state={state} onNavigate={onNavigate} />
         <SpeciesDashboardEmptyState
           speciesProfile={state.speciesProfile}
           activeData={activeData}
@@ -106,7 +106,7 @@ export function SpeciesDashboardScreen({
 
   return (
     <div className="space-y-6">
-      <TodaysWrapUpLauncher state={state} />
+      <TodaysWrapUpLauncher state={state} onNavigate={onNavigate} />
       <SpeciesDashboardHubView
         state={state}
         form={form}

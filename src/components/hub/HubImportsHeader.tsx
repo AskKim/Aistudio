@@ -74,7 +74,7 @@ export function HubImportsHeader({
         <div
           role="status"
           aria-live="polite"
-          className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
+          className={`p-3 rounded-xl ${CLASSES.k} text-xs whitespace-pre-line`}
         >
           {importFeedback}
         </div>

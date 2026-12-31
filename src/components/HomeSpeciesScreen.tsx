@@ -275,7 +275,7 @@ export function HomeSpeciesScreen({
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance break-words pt-1">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-balance break-words pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
           {/* Early-testing warning: always on home, daily use included — never gated
@@ -285,13 +285,11 @@ export function HomeSpeciesScreen({
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
           >
             <AlertTriangle
-              className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
               aria-hidden="true"
             />
             <span>
-              <strong>Early testing version</strong> — use with extreme caution. Testing changes
-              can still change or lose records, so download a Complete Backup (.ZIP) of anything
-              you cannot lose.
+              <strong>Early testing version</strong> — use with extreme caution.
             </span>
           </div>
         </div>
@@ -333,7 +331,7 @@ export function HomeSpeciesScreen({
               Welcome — Name Your Farm
             </h2>
             <p className={MUTED_XS}>
-              This name appears on the All Species Home screen and printed pedigrees. You can change it
+              This name appears on the Home screen and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>
@@ -509,7 +507,7 @@ export function HomeSpeciesScreen({
                   disabled={backupSaving}
                   aria-busy={backupSaving}
                   onClick={handleSaveVaultBackup}
-                  className="min-h-[48px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-8 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   {backupSaving ? 'Saving...' : 'Save a backup'}
                 </button>
@@ -518,7 +516,7 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => onOpenImportExportHub('backup')}
-                  className="min-h-[48px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                  className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
                 >
                   Open Backups
                 </button>
@@ -527,9 +525,11 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => void onSnoozeBackupReminder(24)}
-                  className="min-h-[48px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  aria-label="Remind me in 24 hours"
+                  title="Remind me in 24 hours"
+                  className="min-h-8 px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                 >
-                  Remind me in 24 hours
+                  Remind in 24h
                 </button>
               )}
             </div>

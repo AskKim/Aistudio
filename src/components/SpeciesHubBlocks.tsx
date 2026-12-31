@@ -17,7 +17,7 @@ import { useActionNotice } from '@utils/useActionNotice';
 import { renderTasksBlock } from './speciesHubBlocks/tasksBlock';
 import { renderOtherBlock } from './speciesHubBlocks/otherBlocks';
 
-const SHARED_CLASS_1 = 'min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
+const SHARED_CLASS_1 = 'h-8 w-8 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
 
 export type { SpeciesHubBlockDeps };
 
@@ -160,7 +160,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               <div
                 role="group"
                 aria-label={`Reorder ${blockLabelMap[blockId]} block`}
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
               >
                 {index > 1 && (
                   <button
@@ -223,7 +223,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               },
             };
 
-            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-5 space-y-4 transition-colors ${
+            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-3.5 sm:p-5 space-y-3 sm:space-y-4 transition-colors ${
               isDragTarget
                 ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
                 : 'border-[var(--workspace-border)]'
