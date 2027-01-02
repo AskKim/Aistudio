@@ -1,0 +1,245 @@
+<!doctype html>
+<!--
+  PART 1 — FOR HUMANS: Privacy policy and data map for The Free Pedigree Project, in short plain sentences, matching what the app really stores and sends.
+  PART 2 — FOR AI / DEVELOPERS: Self-contained static page copied from public/ to dist/privacy.html; no scripts, no external fonts or styles. This HTML is the source of truth; `AskKim/buffy` `PRIVACY_AND_DATA_MAP.md` says where it is served and how to keep it true to the code.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacy — The Free Pedigree Project</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 14px 20px; background: #f6f3ea; color: #1d241c; font: 14.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 36em; margin: 0 auto; }
+  h1 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 2px; }
+  h2 { font-size: 0.98rem; margin: 18px 0 5px; }
+  p, ul { margin: 0 0 7px; }
+  ul { padding-left: 1.05em; }
+  li { margin: 1px 0; }
+  a { color: #17542f; text-underline-offset: 2px; }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .back { display: inline-block; font-size: 0.83rem; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.82rem; line-height: 1.3; margin: 2px 0 4px; }
+  th, td { text-align: left; vertical-align: top; padding: 3px 4px; border-bottom: 1px solid #d7d0be; overflow-wrap: anywhere; }
+  th { width: 36%; font-weight: 600; }
+  .toc { float: right; width: 8.6em; margin: 0 0 8px 10px; padding: 6px 8px; border: 1px solid #d7d0be; border-radius: 6px; font-size: 0.78rem; line-height: 1.35; }
+  .toc strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: 0 0 7px; }
+  .toc li:last-child { margin-bottom: 0; }
+  .toc a { display: block; padding: 2px 0; }
+  h2 { scroll-margin-top: 8px; }
+  .date { margin-top: 10px; font-size: 0.83rem; color: #475246; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 7px; font: 0.82rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0d1a12; color: #e6e0cd; }
+    a { color: #8fe3ae; }
+    th, td { border-bottom-color: #2c4634; }
+    .toc { float: right; width: 8.6em; margin: 0 0 8px 10px; padding: 6px 8px; border: 1px solid #d7d0be; border-radius: 6px; font-size: 0.78rem; line-height: 1.35; }
+  .toc strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: 0 0 7px; }
+  .toc li:last-child { margin-bottom: 0; }
+  .toc a { display: block; padding: 2px 0; }
+  h2 { scroll-margin-top: 8px; }
+  .date { color: #8fa48c; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">&larr; The Free Pedigree Project</a>
+  <nav class="toc" aria-label="Jump to a section">
+    <strong>Jump to</strong>
+    <ul>
+      <li><a href="#records">Your records</a></li>
+      <li><a href="#data-map">Data map</a></li>
+      <li><a href="#calendar">Calendar</a></li>
+      <li><a href="#cloud">Cloud folder</a></li>
+      <li><a href="#other">Other options</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#what-you-get">What you get</a></li>
+      <li><a href="#credits">Credits</a></li>
+      <li><a href="#notices">Third-party notices</a></li>
+    </ul>
+  </nav>
+  <h1>Privacy, in plain words</h1>
+  <p>Your records stay on your device. That is the whole story; the rest is detail.</p>
+
+  <h2 id="records">Where your records go</h2>
+  <p>Everything you enter stays in this browser, on this device. No account, no server, no ads, no tracking, nothing sent to us — except optional connections below, only if you turn them on.</p>
+
+  <h2 id="data-map">Data map</h2>
+  <table>
+    <thead><tr><th scope="col">What you enter</th><th scope="col">Where it stays</th></tr></thead>
+    <tbody>
+      <tr><td>Animals, breedings, litters, weights, care logs</td><td>This device only</td></tr>
+      <tr><td>Photos, notes, memos, settings, custom breeds</td><td>This device only</td></tr>
+      <tr><td>Backups and exports you download</td><td>Where you save them. We keep no copy.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="calendar">Optional calendar</h2>
+  <p>Only if you connect one — Google Calendar today; other calendars, like Apple's, may come later. The service lets the app see your calendar list and read, add, or change events — on all your calendars, not just the one you pick — plus your name and email, showing which account is connected. Data goes straight between browser and that service; we never receive it.</p>
+  <ul>
+    <li>Sign-in token: memory only, this tab. Reload, close, or Sign out and it is gone.</li>
+    <li>Chosen calendar and preferences: saved in this browser.</li>
+    <li>Sign out any time, or remove access in that account.</li>
+  </ul>
+
+  <h2 id="cloud">Optional cloud folder</h2>
+  <p>Off unless you turn it on. Someday you may pick a folder in your own cloud — Google Drive first; OneDrive and others may come later — to hold a backup and keep your devices in step. Your account, your files; we never receive them. Prefer no cloud? Other backup and device-to-device ways will stay.</p>
+
+  <h2 id="other">Other optional things</h2>
+  <ul>
+    <li><strong>Update check:</strong> asks GitHub Pages for a new version; says nothing about you.</li>
+    <li><strong>Weather (off unless turned on):</strong> place/coordinates you enter go to the weather service you pick — Open-Meteo today; country services may come later. Forecast kept here.</li>
+  </ul>
+
+  <h2 id="children">Children</h2>
+  <p>No personal data collected from anyone, children included.</p>
+
+  <h2 id="what-you-get">What you get</h2>
+  <p>Pretty much everything. Install it on every device you own. Download the code, share it, change the app, remix it into other open-source projects. Only lines: don't sell it, don't lock it down for the next keeper.</p>
+
+  <h2 id="credits">Free software and credits</h2>
+  <p>Free and open source, <strong>AGPL-3.0-or-later</strong>: <a href="https://github.com/AskKim/Pedigree">github.com/AskKim/Pedigree</a>. Built with others' open-source parts (React, SQLite, icons, fonts), each keeping its licence, listed in the <a href="#notices">third-party notices</a>. See also the <a href="https://github.com/AskKim/Pedigree/blob/main/docs/THREAT_MODEL.md">threat model</a> and <a href="https://github.com/AskKim/buffy/blob/main/PRIVACY_AND_DATA_MAP.md">data map notes</a>.</p>
+
+  <h2 id="notices">Third-party notices</h2>
+  <pre class="notices">Third-Party Notices
+
+The Free Pedigree Project is licensed under the GNU Affero General Public License v3.0 or later
+(AGPL-3.0-or-later); see LICENSE for the full text. Because the app is served over a network, the
+AGPL requires that its complete corresponding source be offered to every user of that network
+service: &lt;https://github.com/AskKim/Pedigree&gt;.
+
+This file lists the packages in the production dependency tree resolved from package-lock.json
+(62 packages on 2026-12-31) and the runtime assets distributed outside npm. Each component remains
+under its own licence; nothing here relicenses it.
+
+Third-Party Components
+
+Package	Version	Licence
+@askkim/binder	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/cages	0.1.0-alpha.7	AGPL-3.0-or-later
+@askkim/care-log	0.1.0-alpha.8	AGPL-3.0-or-later
+@askkim/health-reference	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/offline-pwa-engine	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/pedigree-admin	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pedigree-bench	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-cage-cards	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pedigree-calendar	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/pedigree-cards	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-charts	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pedigree-crm	0.1.0-alpha.6	AGPL-3.0-or-later
+@askkim/pedigree-docs	0.1.0-alpha.2	AGPL-3.0-or-later
+@askkim/pedigree-economics	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/pedigree-elegs	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-evans	0.1.0-alpha.2	AGPL-3.0-or-later
+@askkim/pedigree-feed	0.1.0-alpha.6	AGPL-3.0-or-later
+@askkim/pedigree-genetics	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-growth	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/pedigree-herdboss	0.1.0-alpha.1	AGPL-3.0-or-later
+@askkim/pedigree-host	0.1.0-alpha.13	AGPL-3.0-or-later
+@askkim/pedigree-journal	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pedigree-judge	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/pedigree-memo	0.1.0-alpha.6	AGPL-3.0-or-later
+@askkim/pedigree-ownership	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-reports	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-sample-data	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pedigree-shows	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pedigree-tasks	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/pwa-cloud-sync	0.1.0-alpha.2	AGPL-3.0-or-later
+@askkim/pwa-diagnostics	0.1.0-alpha.6	AGPL-3.0-or-later
+@askkim/pwa-docs	0.1.0-alpha.2	AGPL-3.0-or-later
+@askkim/pwa-import-export	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/pwa-p2p-sync	0.1.0-alpha.3	AGPL-3.0-or-later
+@askkim/qr-codes	0.1.0-alpha.5	AGPL-3.0-or-later
+@askkim/wool	0.1.0-alpha.7	AGPL-3.0-or-later
+@askkim/youth-4h-books	0.1.0-alpha.1	AGPL-3.0-or-later
+@askkim/youth-ffa-books	0.1.0-alpha.1	AGPL-3.0-or-later
+@sqlite.org/sqlite-wasm	3.55.0-build1	Apache-2.0
+bmp-js	0.1.0	MIT
+fflate	0.8.4	MIT
+idb-keyval	6.3.0	Apache-2.0
+is-url	1.2.4	MIT
+lucide-react	1.96.0	ISC
+node-fetch	2.7.0	MIT
+opencollective-postinstall	2.0.3	MIT
+react	19.3.1	MIT
+react-dom	19.3.1	MIT
+regenerator-runtime	0.13.11	MIT
+scheduler	0.28.0	MIT
+sql.js	1.17.0	MIT
+tesseract.js	7.0.0	Apache-2.0
+tesseract.js-core	7.0.0	Apache-2.0
+tr46	0.0.3	MIT
+wasm-feature-detect	1.10.1	Apache-2.0
+webidl-conversions	3.0.1	BSD-2-Clause
+whatwg-url	5.0.0	MIT
+workbox-core	7.4.1	MIT
+workbox-precaching	7.4.1	MIT
+workbox-routing	7.4.1	MIT
+workbox-strategies	7.4.1	MIT
+zlibjs	0.3.1	MIT
+
+Non-NPM Runtime Assets
+
+- sql.js 1.17.0 (MIT) ships its SQLite WebAssembly build as the hashed file
+  assets/sql-wasm-*.wasm, copied by Vite from node_modules/sql.js/dist/sql-wasm.wasm
+  (SHA-256 6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765) and loaded by
+  src/storage/webSqliteRuntime.ts for the browser database.
+- @sqlite.org/sqlite-wasm 3.55.0-build1 (Apache-2.0) ships the SQLite WebAssembly build used by
+  the OPFS SAH-pool driver, served from public/sqlite-wasm/sqlite3.wasm
+  (SHA-256 179b9ead9276152427a51ff88a9e670fb35a13ff432713f9fdf0a4788ecdb3b5) with no CDN fallback.
+- tesseract.js-core 7.0.0 (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only
+  when the user runs text recognition on an image.
+- lucide-react 1.96.0 (ISC) provides the bundled SVG icon set.
+- Fraunces, Plus Jakarta Sans and JetBrains Mono — the three brand faces, self-hosted as
+  latin-subset woff2 files in public/fonts/ under the SIL Open Font License 1.1. Each font's
+  embedded copyright and licence metadata match the copyright notices in public/fonts/OFL.txt, and
+  the full licence text for all three ships beside them in that file. No font CDN is contacted at
+  runtime; the files are precached and served from the app's own origin.
+
+Vendored Runtime Assets
+
+- public/ocr/worker.min.js — tesseract.js 7.0.0 worker, Apache-2.0.
+- public/ocr/tesseract-core-simd-lstm.wasm.js — tesseract.js-core 7.0.0 (LSTM SIMD build), Apache-2.0.
+- public/ocr/eng.traineddata.gz — @tesseract.js-data/eng 4.0.0_best_int English model, Apache-2.0.
+
+These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
+cdn.jsdelivr.net (see src/storage/ocrEngineAssets.ts). They are assets of packages already listed
+above, copied rather than added as dependencies, so the package-lock generator does not list them.
+scripts/hidden-payload-manifest.json records the same package and version beside each file's hash,
+and verify:module-hidability fails when the manifest and this section disagree.
+
+Flagged For Review
+
+None.
+
+Resolved Reviews
+
+- lightningcss / lightningcss-* (MPL-2.0) is a build-time CSS transformer pulled in by the
+  Tailwind Vite plugin. MPL-2.0 is file-level copyleft: it is compatible with distributing this
+  AGPL-3.0 application, but the licence text must travel with the distributed files. Left in the
+  build at the owner's discretion; flagged rather than silently accepted.
+  - Resolved 2026-12-24: lightningcss 1.33.0 and its platform packages have "dev": true in
+    package-lock.json; they are build tools only, and no lightningcss library code or platform
+    binary is present in dist/ or the shipped bundle (only the compiled CSS it produced remains).
+    The app does not redistribute them, so no licence text is required for the built app and no
+    owner decision is needed for the shipped build.
+
+Regenerating This File
+
+Regenerate the component table from package-lock.json after any dependency change, using the
+production dependency tree reachable from the root. A new package must appear here in the same commit
+that adds it; a removed package must disappear. public/THIRD_PARTY_NOTICES.txt is the plain-text
+copy of this file (same wording without Markdown markup) and ships in the app.
+</pre>
+
+  <p class="date">Last updated: 25 December 2026.</p>
+</main>
+</body>
+</html>

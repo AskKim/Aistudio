@@ -1,0 +1,470 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shows how much of the ancestry of an animal traces back to the original founders, and how strongly a trait is passed on.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Founder Loss, Ancestor Genetic Contribution & Heritability (h²) Analytics Panel.
+ *
+ * Embedded in Pedigree Explorer (`mode="pedigree"`) and Breeding Lab (`mode="breeding"`).
+ */
+
+import { ArrowRight, BarChart3, Dna, ShieldAlert, TrendingUp } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  Animal,
+  BreedingRecord,
+  CareLog,
+  formatWeight,
+  SpeciesProfile,
+  WeightUnit,
+} from '../domain/models';
+import {
+  analyzeAnimalFounderContributions,
+  analyzePairingFounderShift,
+  analyzeSpeciesFounderLoss,
+  analyzeSpeciesHeritabilityTrends,
+  FounderStatusCode,
+} from '../domain/pedigreeAnalytics';
+import { founderDiversityLabel } from '../domain/founderDiversityLabel';
+import { FounderCohortChart } from './founderAndHeritability/FounderCohortChart';
+import { FounderPedigreeSection } from './founderAndHeritability/FounderPedigreeSection';
+
+interface FounderAndHeritabilityPanelProps {
+  mode: 'pedigree' | 'breeding';
+  speciesProfile: SpeciesProfile;
+  animals: Animal[];
+  herdById: Map<string, Animal>;
+  breedings: BreedingRecord[];
+  careLogs: CareLog[];
+  subject?: Animal | null;
+  selectedSire?: Animal | null;
+  selectedDam?: Animal | null;
+  preferredUnit?: WeightUnit;
+  onSelectAnimal?: (animalId: string) => void;
+}
+
+type FounderFilterTab = 'all' | FounderStatusCode;
+
+export function FounderAndHeritabilityPanel({
+  mode,
+  speciesProfile,
+  animals,
+  herdById,
+  breedings,
+  careLogs,
+  subject,
+  selectedSire,
+  selectedDam,
+  preferredUnit = 'lbs_oz',
+  onSelectAnimal,
+}: FounderAndHeritabilityPanelProps) {
+  const [founderFilter, setFounderFilter] = useState<FounderFilterTab>('all');
+  const [ancestorScope, setAncestorScope] = useState<'founders' | 'all_ancestors'>('founders');
+  const [breedingTab, setBreedingTab] = useState<'heritability' | 'founder_loss'>('heritability');
+
+  const founderLossReport = useMemo(
+    () => analyzeSpeciesFounderLoss(animals, speciesProfile.name),
+    [animals, speciesProfile.name]
+  );
+
+  const heritabilityReport = useMemo(
+    () =>
+      analyzeSpeciesHeritabilityTrends({
+        animals,
+        breedings,
+        careLogs,
+        speciesName: speciesProfile.name,
+      }),
+    [animals, breedings, careLogs, speciesProfile.name]
+  );
+
+  const subjectAnalysis = useMemo(() => {
+    if (mode !== 'pedigree' || !subject) return null;
+    return analyzeAnimalFounderContributions(subject, herdById);
+  }, [mode, subject, herdById]);
+
+  const pairingShift = useMemo(() => {
+    if (mode !== 'breeding' || !selectedSire || !selectedDam) return null;
+    return analyzePairingFounderShift(selectedSire, selectedDam, herdById);
+  }, [mode, selectedSire, selectedDam, herdById]);
+
+  const siteFounderUsage = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (mode !== 'breeding') return counts;
+    for (const b of breedings) {
+      if (b.species && b.species !== speciesProfile.name) continue;
+      const sire = herdById.get(b.sireId);
+      const dam = herdById.get(b.damId);
+      if (!sire || !dam) continue;
+      const ids = new Set<string>();
+      try {
+        analyzeAnimalFounderContributions(sire, herdById).founders.forEach((f) => ids.add(f.animal.id));
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      try {
+        analyzeAnimalFounderContributions(dam, herdById).founders.forEach((f) => ids.add(f.animal.id));
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      for (const id of ids) counts[id] = (counts[id] || 0) + 1;
+    }
+    return counts;
+  }, [mode, breedings, herdById, speciesProfile.name]);
+
+  const selectedPairDiversity = useMemo(() => {
+    if (mode !== 'breeding' || !selectedSire || !selectedDam) return null;
+    const sireShares = analyzeAnimalFounderContributions(selectedSire, herdById).founders.map(
+      (f) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+    );
+    const damShares = analyzeAnimalFounderContributions(selectedDam, herdById).founders.map(
+      (f) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+    );
+    return founderDiversityLabel({
+      sireFounderShares: sireShares,
+      damFounderShares: damShares,
+      siteFounderUsage,
+    });
+  }, [mode, selectedSire, selectedDam, herdById, siteFounderUsage]);
+
+  const filteredLedger = useMemo(() => {
+    if (founderFilter === 'all') return founderLossReport.founderLedger;
+    return founderLossReport.founderLedger.filter((row) => row.status === founderFilter);
+  }, [founderLossReport.founderLedger, founderFilter]);
+
+  const statusTextColor = (status: FounderStatusCode): string => {
+    if (status === 'Lost') return 'text-[var(--workspace-danger)] font-semibold';
+    if (status === 'Endangered') return 'text-[var(--workspace-terracotta)] font-semibold';
+    return 'text-[var(--workspace-sage)] font-semibold';
+  };
+
+  if (mode === 'pedigree' && subject && subjectAnalysis) {
+    return (
+      <FounderPedigreeSection
+        subject={subject}
+        speciesProfile={speciesProfile}
+        ancestorScope={ancestorScope}
+        onAncestorScopeChange={setAncestorScope}
+        subjectAnalysis={subjectAnalysis}
+        founderLossReport={founderLossReport}
+        onSelectAnimal={onSelectAnimal}
+      />
+    );
+  }
+
+  return (
+    <section
+      aria-label={`${speciesProfile.name} Heritability & Founder Loss Analytics`}
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div>
+          <h2 className="font-display text-lg font-semibold flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            Heritability (<span className="font-mono">h²</span>) Trends &amp; Founder-Loss Analytics
+          </h2>
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+            Parent–offspring regression <span className="font-mono">h²</span> across recorded weights,
+            ADG &amp; litter size, plus {speciesProfile.name.toLowerCase()} founder genome retention.
+          </p>
+        </div>
+
+        <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shrink-0">
+          <button
+            type="button"
+            aria-pressed={breedingTab === 'heritability'}
+            onClick={() => setBreedingTab('heritability')}
+            className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              breedingTab === 'heritability'
+                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                : 'text-[var(--workspace-muted)]'
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+            Heritability (h²) Trends
+          </button>
+          <button
+            type="button"
+            aria-pressed={breedingTab === 'founder_loss'}
+            onClick={() => setBreedingTab('founder_loss')}
+            className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              breedingTab === 'founder_loss'
+                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                : 'text-[var(--workspace-muted)]'
+            }`}
+          >
+            <Dna className="w-3.5 h-3.5" aria-hidden="true" />
+            Founder-Loss Ledger ({founderLossReport.totalFoundersCount})
+          </button>
+        </div>
+      </div>
+
+      {pairingShift && (
+        <div className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/45 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+              Projected Pairing Founder Diversity: {selectedSire?.name} × {selectedDam?.name}
+            </div>
+            <div className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+              Offspring fe:{' '}
+              <strong>
+                {pairingShift.projectedOffspring.effectiveFoundersFe.toFixed(2)}
+              </strong>{' '}
+              <span
+                className={
+                  pairingShift.feGainVsMeanParent >= 0
+                    ? 'text-[var(--workspace-sage)]'
+                    : 'text-[var(--workspace-terracotta)]'
+                }
+              >
+                ({pairingShift.feGainVsMeanParent >= 0 ? '+' : ''}
+                {pairingShift.feGainVsMeanParent.toFixed(2)} vs parent avg)
+              </span>
+            </div>
+          </div>
+          {selectedPairDiversity && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-[11px] text-[var(--workspace-muted)]"
+            >
+              Genetic Diversity: {selectedPairDiversity.label.replace(/-/g, ' ')} —{' '}
+              {selectedPairDiversity.label === 'preserves-rare-line'
+                ? 'Preserves a rare founder line.'
+                : selectedPairDiversity.label === 'concentrates-top-sire'
+                ? 'Concentrates a top-used sire.'
+                : selectedPairDiversity.label === 'balanced'
+                ? 'Balanced founder mix.'
+                : 'No founder data.'}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+            <span>
+              Shared founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.sharedFounderIds.length}</strong>
+            </span>
+            <span>
+              Unique Sire founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.uniqueSireFounderIds.length}</strong>
+            </span>
+            <span>
+              Unique Dam founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.uniqueDamFounderIds.length}</strong>
+            </span>
+            <span>
+              Projected known lineage:{' '}
+              <strong className="text-[var(--workspace-ink)]">
+                {pairingShift.projectedOffspring.knownLineagePercent.toFixed(1)}%
+              </strong>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {breedingTab === 'heritability' ? (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {heritabilityReport.traits.map((trait) => {
+              const isWeight = trait.traitKey === 'weight_grams';
+              const formatStat = (val: number | null) => {
+                if (val === null) return '—';
+                if (isWeight) return formatWeight(Math.round(val), preferredUnit);
+                return `${val.toFixed(2)} ${trait.unitLabel}`;
+              };
+              return (
+                <div
+                  key={trait.traitKey}
+                  className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-xs font-semibold text-[var(--workspace-ink)]">{trait.label}</div>
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                      n={trait.pairCount}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="font-mono text-2xl font-semibold tabular-nums text-[var(--workspace-ink)]">
+                      {trait.heritabilityH2 !== null
+                        ? `h² = ${trait.heritabilityH2.toFixed(2)}`
+                        : 'Insufficient'}
+                    </div>
+                    {trait.rSquared !== null && (
+                      <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                        R²={trait.rSquared.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
+                    {trait.confidenceNote}
+                  </p>
+
+                  {trait.meanOffspringValue !== null && trait.meanParentValue !== null && (
+                    <div className="pt-2 border-t border-[var(--workspace-border)]/70 flex justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                      <span>Parent μ: {formatStat(trait.meanParentValue)}</span>
+                      <span>Offspring μ: {formatStat(trait.meanOffspringValue)}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <FounderCohortChart speciesName={speciesProfile.name} cohorts={heritabilityReport.cohorts} />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Founder Loss Rate</div>
+              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--workspace-ink)]">
+                {founderLossReport.founderLossPercent.toFixed(1)}%
+              </div>
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                {founderLossReport.lostFoundersCount} of {founderLossReport.totalFoundersCount} lost
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Pooled Active fe</div>
+              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
+                {founderLossReport.pooledEffectiveFoundersFe.toFixed(2)}
+              </div>
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                {founderLossReport.activeAnimalsCount} active breeding stock
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Endangered Lines</div>
+              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--workspace-terracotta)]">
+                {founderLossReport.endangeredFoundersCount}
+              </div>
+              <div className="text-[11px] text-[var(--workspace-muted)]">
+                ≤1 active descendant or &lt;2% pool
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Top Bottleneck Line</div>
+              <div className="text-sm font-semibold truncate mt-1">
+                {founderLossReport.topBottleneckFounder?.founder.name || 'None'}
+              </div>
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                {founderLossReport.topBottleneckFounder
+                  ? `${founderLossReport.topBottleneckFounder.meanActiveContributionPercent.toFixed(1)}% active pool share`
+                  : 'No active founder lines yet. Add an animal in Herd to add a founder.'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              {(
+                [
+                  ['all', `All (${founderLossReport.totalFoundersCount})`],
+                  ['Lost', `Lost (${founderLossReport.lostFoundersCount})`],
+                  ['Endangered', `Endangered (${founderLossReport.endangeredFoundersCount})`],
+                  [
+                    'Active Core',
+                    `Active Core (${Math.max(
+                      0,
+                      founderLossReport.activeFoundersCount - founderLossReport.endangeredFoundersCount
+                    )})`,
+                  ],
+                ] as const
+              ).map(([tabKey, label]) => (
+                <button
+                  key={tabKey}
+                  type="button"
+                  aria-pressed={founderFilter === tabKey}
+                  onClick={() => setFounderFilter(tabKey)}
+                  className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                    founderFilter === tabKey
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'text-[var(--workspace-muted)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {founderLossReport.endangeredFoundersCount > 0 && (
+              <span className="text-[11px] text-[var(--workspace-terracotta)] inline-flex items-center gap-1">
+                <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                Outcross endangered lines to avoid permanent founder loss
+              </span>
+            )}
+          </div>
+
+          {filteredLedger.length === 0 ? (
+            <p className="text-xs text-[var(--workspace-muted)] py-2">
+              No {speciesProfile.name.toLowerCase()} founders match the selected status filter.
+            </p>
+          ) : (
+            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+              <table aria-label="Founder ledger by status" className="w-full text-left text-xs">
+                <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
+                  <tr>
+                    <th scope="col" className="px-3 py-2 font-medium">Founder</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Pool Status</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Active Desc.</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Mean Active Share</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Max Individual</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Historical</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--workspace-border)]">
+                  {filteredLedger.map((row) => (
+                    <tr key={row.founder.id} className="hover:bg-[var(--workspace-subtle)]/50">
+                      <td className="px-3 py-2 font-medium">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate max-w-[180px] text-[var(--workspace-ink)]">
+                            {row.founder.name}
+                          </span>
+                          {row.founder.tattoo && (
+                            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                              {row.founder.tattoo}
+                            </span>
+                          )}
+                          {onSelectAnimal && (
+                            <button
+                              type="button"
+                              onClick={() => onSelectAnimal(row.founder.id)}
+                              title={`Inspect ${row.founder.name}`}
+                              aria-label={`Inspect ${row.founder.name}`}
+                              className="text-[var(--workspace-sage)] hover:opacity-80 inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
+                            >
+                              <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td className={`px-3 py-2 whitespace-nowrap ${statusTextColor(row.status)}`}>
+                        {row.status}
+                        {row.isActiveAnimalItself ? ' · Living' : ''}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                        {row.activeDescendantsCount}
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                        {row.meanActiveContributionPercent.toFixed(1)}%
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                        {row.maxActiveContributionPercent.toFixed(1)}%
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-[var(--workspace-muted)]">
+                        {row.historicalDescendantsCount}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

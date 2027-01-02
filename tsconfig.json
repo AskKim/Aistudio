@@ -1,0 +1,99 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "ESNext",
+    "types": [
+      "vite/client",
+      "vite-plugin-pwa/client"
+    ],
+    "lib": [
+      "ES2018",
+      "ES2020.Promise",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ],
+      "@askkim/offline-pwa-engine/engine/primitives": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine/primitives/index.ts"
+      ],
+      "@askkim/offline-pwa-engine/engine/render": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine/render/htmlDocument.ts"
+      ],
+      "@engine/react/*": [
+        "./node_modules/@askkim/offline-pwa-engine/src/utils/*"
+      ],
+      "@engine/*": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine/*"
+      ],
+      "@engine": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine"
+      ],
+      "@features/*": [
+        "./node_modules/@askkim/offline-pwa-engine/src/features/*"
+      ],
+      "@features": [
+        "./node_modules/@askkim/offline-pwa-engine/src/features"
+      ],
+      "@domain/*": [
+        "./src/domain/*",
+        "./node_modules/@pedigree/lean-internals/src/domain/*"
+      ],
+      "@domain": [
+        "./src/domain",
+        "./node_modules/@pedigree/lean-internals/src/domain"
+      ],
+      "@app/*": [
+        "./src/app/*"
+      ],
+      "@app": [
+        "./src/app/index.ts"
+      ],
+      "@utils/*": [
+        "./src/utils/*",
+        "./node_modules/@askkim/offline-pwa-engine/src/utils/*"
+      ],
+      "@utils": [
+        "./src/utils",
+        "./node_modules/@askkim/offline-pwa-engine/src/utils"
+      ],
+      "@askkim/pedigree-host/domain/*": [
+        "./src/domain/*",
+        "./node_modules/@pedigree/lean-internals/src/domain/*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "strictNullChecks": true,
+    "alwaysStrict": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "useUnknownInCatchVariables": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "rootDirs": [
+      ".",
+      "./node_modules/@pedigree/lean-internals"
+    ]
+  },
+  "exclude": [
+    "dist",
+    "import",
+    "old",
+    "export",
+    "upload",
+    "android-wrapper",
+    "packages/engine"
+  ]
+}
