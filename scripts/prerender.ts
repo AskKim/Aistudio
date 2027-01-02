@@ -75,11 +75,11 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       ],
     },
     bench: {
-      title: 'Bench Mode',
+      title: 'Clipboard',
       description:
         'Weigh, treat and record animals one after another without leaving the working screen.',
       paragraphs: [
-        'Bench Mode is the working view for hands-on tasks: put an animal on the scale, record its weight, note a treatment and move to the next animal without going back to a list.',
+        'Clipboard is the working view for hands-on tasks: put an animal on the scale, record its weight, note a treatment and move to the next animal without going back to a list.',
         'Entries save to local storage as you add them, so a dropped connection or a closed tab does not lose the last weight you took.',
       ],
     },
@@ -227,7 +227,7 @@ export const LANDING_PAGE_COPY: PrerenderPageCopy = Object.freeze({
 const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.freeze({
   dashboard: 'Dashboard',
   herd: 'Herd',
-  bench: 'Bench',
+  bench: 'Clipboard',
   breeding: 'Breeding',
   growth: 'Growth',
   tasks: 'Tasks',
